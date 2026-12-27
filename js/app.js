@@ -152,7 +152,7 @@
     const p = P();
     $('#playerName').textContent = DB.current;
     $('#coinCount').textContent = p.coins;
-    $('#bankCount').textContent = `題庫共 ${bank().length} 題・數學 3～6 年級＋英語`;
+    $('#bankCount').textContent = `題庫共 ${bank().length} 題・數學 2～6 年級＋英語`;
     $('#colMini').textContent = `${Object.keys(p.dolls).length} / ${window.ART.dolls.length}`;
     const s = $('#btnSound');
     s.querySelector('i').textContent = DB.settings.sfx ? '🔊' : '🔇';
@@ -223,7 +223,7 @@
           <div class="seg"><button class="${st.mode === 'solo' ? 'on' : ''}" data-mode="solo">👤 單人練習</button><button class="${st.mode === 'pk' ? 'on' : ''}" data-mode="pk">⚔️ 雙人 PK</button></div></div>
         ${st.ids ? `<p class="muted">共 ${st.ids.length} 題錯題，答對後會從錯題本移除。</p>` : `
         <div class="srow"><label>科目</label><div>${chips(subjects, [st.subj], 'subj')}</div></div>
-        ${st.subj !== '自訂' ? `<div class="srow"><label>年級</label><div>${chips(['3', '4', '5', '6'].map((g) => g + ' 年級'), st.grades.map((g) => g + ' 年級'), 'grade')}<span class="hint">可複選</span></div></div>` : ''}
+        ${st.subj !== '自訂' ? `<div class="srow"><label>年級</label><div>${chips(['2', '3', '4', '5', '6'].map((g) => g + ' 年級'), st.grades.map((g) => g + ' 年級'), 'grade')}<span class="hint">可複選</span></div></div>` : ''}
         <div class="srow"><label>領域</label><div>${chips(['全部'], st.domains.length ? [] : ['全部'], 'domAll')}${chips(domains, st.domains, 'dom')}</div></div>
         <div class="srow"><label>單元</label><div class="unit-box">${chips(['全部'], st.units.length ? [] : ['全部'], 'unitAll')}${chips(units, st.units, 'unit')}</div></div>
         <div class="srow"><label>題數</label><div>${chips(['5', '10', '15', '20', '30'], [String(st.count)], 'count')}<span class="hint">${st.order === 'random' ? '隨機出題' : '依題號'}</span>${chips(['隨機', '依題號'], [st.order === 'random' ? '隨機' : '依題號'], 'order')}</div></div>`}
@@ -231,7 +231,7 @@
           : `<div class="srow"><label><img class="team-ava" src="assets/boy.png">左隊</label><div><input class="team-in" data-t="0" value="${esc(st.teams[0])}" maxlength="8">${gameSel('gameL', st.gameL)}</div></div>
              <div class="srow"><label><img class="team-ava" src="assets/girl.png">右隊</label><div><input class="team-in" data-t="1" value="${esc(st.teams[1])}" maxlength="8">${gameSel('gameR', st.gameR)}</div></div>
              <p class="hint">PK：兩隊題目相同、各自作答互不干擾。左隊可用鍵盤 1 2 3 4、右隊 7 8 9 0，或直接點觸控螢幕。限時 ${Math.round(DB.settings.pkTime / 60)} 分鐘。</p>`}
-        <div class="setup-foot"><span class="pool-n">符合條件：<b>${n}</b> 題</span>
+        <div class="setup-foot"><span class="pool-n">符合條件：<b>${n}</b> 題</span>${!n && st.subj === '英語' && st.grades.includes(2) ? '<span class="hint">英語題目從 3 年級開始</span>' : ''}
           <button class="btn-secondary" id="previewQ" ${n ? '' : 'disabled'}>👀 預覽題目</button>
           <button class="btn-secondary" id="cancelSetup">取消</button>
           <button class="btn-primary big" id="goSetup" ${n ? '' : 'disabled'}>開始 ▶</button></div>`;

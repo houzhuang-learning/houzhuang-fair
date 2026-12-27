@@ -2,7 +2,7 @@
    后庄國小 學習扶助園遊會 — 題庫
    數學：依學習扶助（科技化評量）國小數學能力指標與 108 課綱
          學習內容（N 數與量、S 空間與形狀、R 關係、D 資料與不確定性）
-         自編練習題，3～6 年級各 275 題（固定亂數種子，題號穩定）。
+         自編練習題，2～6 年級各 275 題（固定亂數種子，題號穩定）。
    英語：國小 3～6 年級字母、單字、句型、對話練習題。
    老師可在「設定 → 匯入自訂題庫」貼上官方篩選測驗題目。
    ========================================================= */
@@ -260,6 +260,243 @@
      各年級單元產生器：每個函式回傳 {q, opts, ans, fig?, exp}
      ========================================================= */
   const U = {}; // grade -> [{domain, unit, gens:[]}]
+
+  /* ================= 二年級 ================= */
+  // 依 108 課綱二年級學習內容：N-2-1～N-2-14、S-2-1～S-2-4、R-2-1～R-2-4、D-2-1
+  const g2shape = (kind) => {
+    const st = 'stroke="#5d4037" stroke-width="4"';
+    const body = {
+      三角形: `<polygon points="80,15 145,125 15,125" fill="#ffe082" ${st}/>`,
+      正方形: `<rect x="25" y="20" width="110" height="110" fill="#b3e5fc" ${st}/>`,
+      長方形: `<rect x="10" y="35" width="140" height="80" fill="#c5e1a5" ${st}/>`,
+      圓形: `<circle cx="80" cy="75" r="60" fill="#f8bbd0" ${st}/>`,
+    }[kind];
+    return SV(160, 150, body);
+  };
+  const t2 = (h, m) => (m ? `${h} 點 ${m} 分` : `${h} 點整`);
+  U[2] = [
+    { domain: '數與量', unit: '1000以內的數', gens: [
+      () => {
+        const a = R(1, 9), b = R(0, 9), c = R(0, 9), v = a * 100 + b * 10 + c;
+        return { q: `${a} 個百、${b} 個十和 ${c} 個一，合起來是多少？`, ...mc(v, [a * 100 + c * 10 + b, c * 100 + b * 10 + a, a * 10 + b + c, a + b * 10 + c * 100]), exp: `${a} 個百是 ${a * 100}，${b} 個十是 ${b * 10}，再加 ${c}，合起來是 ${v}。` };
+      },
+      () => {
+        let v; do { v = R(100, 999); } while (new Set(String(v)).size < 3);
+        const s = String(v), pos = R(0, 2), place = ['百位', '十位', '個位'][pos], dig = s[pos], val = +dig * 10 ** (2 - pos);
+        const others = [0, 1, 2].filter((x) => x !== pos).map((p) => `${['百位', '十位', '個位'][p]}，表示 ${+dig * 10 ** (2 - p)}`);
+        return { q: `${v} 中的數字「${dig}」在哪一位？表示多少？`, ...mc(`${place}，表示 ${val}`, [...others, `${place}，表示 ${dig}`]), exp: `${dig} 在${place}，表示 ${dig} 個 ${10 ** (2 - pos)}，也就是 ${val}。` };
+      },
+      () => {
+        const base = R(120, 880), xs = shuffle([base, base + R(1, 9) * 10, base - R(1, 9), base + R(1, 9)]);
+        const mx = Math.max(...xs);
+        return { q: `${xs.join('、')} 這四個數中，哪一個最大？`, ...mc(mx, xs.filter((x) => x !== mx)), exp: `先比百位，再比十位，最後比個位，最大的是 ${mx}。` };
+      },
+      () => {
+        const step = pick([10, 100, 5, 2]), st = R(1, 9) * (step === 100 ? 10 : step) + (step === 100 ? R(0, 5) * 10 : R(2, 40) * step);
+        const seq = [st, st + step, st + step * 2, st + step * 3];
+        return { q: `${seq.join('、')}、□，□ 裡應該是多少？`, ...mc(st + step * 4, [st + step * 3 + 1, st + step * 5, st + step * 4 + 10]), exp: `每次多 ${step}，${seq[3]} + ${step} = ${st + step * 4}。` };
+      },
+      () => {
+        const st = R(1, 8) * 100, idx = R(1, 9);
+        return { q: `數線上箭頭指的位置是多少？`, fig: fig.numLine(st, 10, 10, idx), ...mc(st + idx * 10, [st + idx, st + idx * 100 > 999 ? st + idx * 10 + 5 : st + idx * 100, st + (idx + 1) * 10]), exp: `一格是 10，從 ${st} 往右數 ${idx} 格，是 ${st + idx * 10}。` };
+      },
+    ] },
+    { domain: '數與量', unit: '三位數加減', gens: [
+      () => {
+        const a = R(105, 689), b = R(106, 299), s = a + b;
+        const noCarry = +String(a).padStart(3, '0').split('').map((c, i) => (+c + +String(b).padStart(3, '0')[i]) % 10).join('');
+        return { q: `${a} + ${b} = ？`, ...mc(s, [noCarry, s - 10, s + 100, s + 10]), exp: `個位、十位、百位依序相加，滿十要進位，答案是 ${s}。` };
+      },
+      () => {
+        const a = R(300, 950), b = R(105, a - 50), d = a - b;
+        const sa = String(a), sb = String(b).padStart(3, '0');
+        const wrongDig = +sa.split('').map((c, i) => Math.abs(+c - +sb[i])).join('');
+        return { q: `${a} − ${b} = ？`, ...mc(d, [wrongDig, d + 10, d - 10, d + 100]), exp: `不夠減要向前一位借 1 當 10，答案是 ${d}。` };
+      },
+      () => {
+        const n = pick(names), [t, u] = pick(things), a = R(120, 600), b = R(35, 280);
+        return { q: `${n}有 ${a} ${u}${t}，又得到 ${b} ${u}，現在共有幾${u}？`, ...mc(a + b, [a - b, a + b + 10, a + b - 100]), exp: `合起來用加法：${a} + ${b} = ${a + b}（${u}）。` };
+      },
+      () => {
+        const st = pick(stalls), a = R(180, 500), b = R(40, a - 60);
+        return { q: `園遊會的${st}攤位準備了 ${a} 份，賣掉 ${b} 份，還剩幾份？`, ...mc(a - b, [a + b, a - b + 10, a - b - 10]), exp: `剩下用減法：${a} − ${b} = ${a - b}（份）。` };
+      },
+      () => {
+        const a = R(150, 400), b = R(30, 120), c = R(20, 90), ans = a + b - c;
+        return { q: `車上原本有 ${a} 人，到站後上車 ${b} 人、下車 ${c} 人，現在車上有幾人？`, ...mc(ans, [a + b + c, a - b + c, a - b - c]), exp: `上車用加、下車用減：${a} + ${b} − ${c} = ${ans}（人）。` };
+      },
+    ] },
+    { domain: '數與量', unit: '九九乘法', gens: [
+      () => {
+        const a = R(2, 9), b = R(2, 9), p = a * b;
+        return { q: `${a} × ${b} = ？`, ...mc(p, [a + b, a * (b + 1), a * (b - 1), p + 1]), exp: `${a} 的 ${b} 倍，用九九乘法：${a} × ${b} = ${p}。` };
+      },
+      () => {
+        const a = R(2, 9), n = R(3, 6);
+        return { q: `${Array(n).fill(a).join(' + ')} 可以用哪一個乘法算式來算？`, ...mc(`${a} × ${n}`, [`${a} + ${n}`, `${a} × ${n + 1}`, `${n} × ${n}`]), exp: `${n} 個 ${a} 相加，就是 ${a} × ${n} = ${a * n}。` };
+      },
+      () => {
+        const [t, u] = pick(things), per = R(2, 9), n = R(2, 9);
+        return { q: `一盒有 ${per} ${u}${t}，${n} 盒共有幾${u}？`, ...mc(per * n, [per + n, per * (n - 1), per * n + per]), exp: `${per} ${u}的 ${n} 倍：${per} × ${n} = ${per * n}（${u}）。` };
+      },
+      () => {
+        const a = R(2, 9), b = R(2, 9);
+        return { q: `□ × ${b} = ${a * b}，□ 裡是多少？`, ...mc(a, [a + 1, a - 1 || 10, a * b - b]), exp: `九九乘法裡，${a} × ${b} = ${a * b}，所以 □ 是 ${a}。` };
+      },
+      () => {
+        const st = pick(stalls), each = pick([5, 10, 2, 3, 4]), n = R(3, 9);
+        return { q: `一張${st}兌換券要 ${each} 元，買 ${n} 張要付多少元？`, ...mc(each * n, [each + n, each * (n + 1), each * n - 1]), exp: `${each} × ${n} = ${each * n}（元）。` };
+      },
+    ] },
+    { domain: '數與量', unit: '分裝與平分', gens: [
+      () => {
+        const [t, u] = pick(things), k = R(2, 6), per = R(2, 8), tot = k * per;
+        return { q: `${tot} ${u}${t}平分給 ${k} 個人，每人可以分到幾${u}？`, ...mc(per, [tot - k, per + 1, k]), exp: `${per} 的 ${k} 倍是 ${tot}（${per} × ${k} = ${tot}），所以每人分到 ${per} ${u}。` };
+      },
+      () => {
+        const [t, u] = pick(things), per = R(2, 6), k = R(2, 8), tot = k * per;
+        return { q: `有 ${tot} ${u}${t}，每 ${per} ${u}裝成一袋，可以裝成幾袋？`, ...mc(k, [tot - per, k + 1, per]), exp: `${per} × ${k} = ${tot}，所以可以裝成 ${k} 袋。` };
+      },
+      () => {
+        const k = R(2, 5), per = R(3, 9), tot = k * per, n = pick(names);
+        return { q: `${n}把 ${tot} 顆草莓平分給 ${k} 位朋友，每位朋友拿到幾顆？`, ...mc(per, [per + 2, tot + k, per - 1]), exp: `想想 □ × ${k} = ${tot}，□ 是 ${per}，每位拿到 ${per} 顆。` };
+      },
+    ] },
+    { domain: '數與量', unit: '認識分數', gens: [
+      () => {
+        const n = pick([2, 3, 4, 5, 6, 8]);
+        return { q: `一個圓平分成 ${n} 份，塗色的部分是全部的多少？`, fig: fig.fracPie(1, n), ...mc(F(1, n), [F(1, n + 1), F(n, 1 + n), String(n)]), exp: `平分成 ${n} 份，其中 1 份就是 ${F(1, n)}。` };
+      },
+      () => {
+        const n = pick([2, 3, 4, 5, 6, 8]), st = pick(stalls);
+        return { q: `一盒${st}平分成 ${n} 份，拿走其中 1 份，是一盒的多少？`, ...mc(F(1, n), [F(1, n * 2), F(1, n - 1 || 10), F(n, 10)]), exp: `平分成 ${n} 份中的 1 份，就是 ${F(1, n)} 盒。` };
+      },
+      () => {
+        const [a, b] = shuffle([2, 3, 4, 5, 6, 8]).slice(0, 2), big = Math.min(a, b);
+        return { q: `一樣大的蛋糕，${F(1, a)} 個和 ${F(1, b)} 個，哪一個比較多？`, ...mc(`${F(1, big)} 個`, [`${F(1, Math.max(a, b))} 個`, '一樣多', '無法比較']), exp: `平分的份數越少，每一份越大，所以 ${F(1, big)} 個比較多。` };
+      },
+      () => {
+        const n = pick([3, 4, 5, 6, 8]);
+        return { q: `長條平分成 ${n} 格，塗色的是幾分之一？`, fig: fig.fracBar(1, n), ...mc(F(1, n), [F(1, n - 1), F(n - 1, n), F(1, n + 2)]), exp: `平分成 ${n} 格，塗 1 格就是 ${F(1, n)}。` };
+      },
+    ] },
+    { domain: '數與量', unit: '長度（公分、公尺）', gens: [
+      () => {
+        const m = R(1, 9), cm = R(1, 99);
+        return { q: `${m} 公尺 ${cm} 公分是多少公分？`, ...mc(m * 100 + cm, [m * 10 + cm, m + cm, m * 100 + cm * 10 > 999 ? m * 100 + cm + 10 : m * 100 + cm * 10]), exp: `1 公尺 = 100 公分，${m} 公尺是 ${m * 100} 公分，再加 ${cm} 公分，共 ${m * 100 + cm} 公分。` };
+      },
+      () => {
+        let tot; do { tot = R(101, 899); } while (tot % 100 === 0);
+        const m = Math.floor(tot / 100), cm = tot % 100;
+        return { q: `${tot} 公分是幾公尺幾公分？`, ...mc(`${m} 公尺 ${cm} 公分`, [`${cm} 公尺 ${m} 公分`, `${m * 10} 公尺 ${cm} 公分`, `${m} 公尺 ${cm + 10} 公分`]), exp: `100 公分 = 1 公尺，${tot} 公分 = ${m} 公尺 ${cm} 公分。` };
+      },
+      () => {
+        const a = R(15, 68), b = R(12, 45), n = pick(names);
+        return { q: `${n}有一條 ${a} 公分的紅緞帶和一條 ${b} 公分的藍緞帶，接起來（不重疊）共長幾公分？`, ...mc(a + b, [Math.abs(a - b), a + b + 10, a + b - 1]), exp: `${a} + ${b} = ${a + b}（公分）。` };
+      },
+      () => {
+        const items = [['鉛筆', '17', '公分'], ['教室的門高', '2', '公尺'], ['橡皮擦', '4', '公分'], ['黑板長', '5', '公尺'], ['課本長', '26', '公分'], ['游泳池長', '25', '公尺'], ['手指寬', '1', '公分'], ['操場跑道一圈', '200', '公尺']];
+        const [it, v, unit] = pick(items);
+        return { q: `「${it}大約是 ${v} □」，□ 用哪一個單位最合適？`, ...mc(unit, [unit === '公分' ? '公尺' : '公分', '公斤', '公升']), exp: `${it}大約是 ${v} ${unit}。` };
+      },
+    ] },
+    { domain: '數與量', unit: '時間', gens: [
+      () => {
+        const h = R(1, 12), m = R(0, 11) * 5;
+        const wrongH = h === 12 ? 1 : h + 1, swap = m / 5 || 12;
+        return { q: `時鐘上顯示的是幾點幾分？`, fig: fig.clock(h, m), ...mc(t2(h, m), [t2(swap, (h * 5) % 60), t2(wrongH, m), t2(h, (m + 30) % 60)]), exp: `短針（時針）指在 ${h} 和 ${h === 12 ? 1 : h + 1} 之間${m ? '' : '（剛好指 ' + h + '）'}，長針（分針）指 ${m / 5 || 12}，是 ${t2(h, m)}。` };
+      },
+      () => {
+        const a = R(1, 8), d = R(1, 4);
+        return { q: `從上午 ${a} 點整到上午 ${a + d} 點整，經過了幾小時？`, ...mc(`${d} 小時`, [`${a + d} 小時`, `${d + 1} 小時`, `${d * 60} 小時`]), exp: `${a + d} − ${a} = ${d}，經過 ${d} 小時。` };
+      },
+      () => {
+        const h = R(1, 3);
+        return { q: `${h} 小時是幾分鐘？`, ...mc(h * 60, [h * 100, h * 10, h * 24]), exp: `1 小時 = 60 分鐘，${h} 小時 = ${h * 60} 分鐘。` };
+      },
+      () => {
+        const h = R(1, 3), m = R(1, 11) * 5;
+        return { q: `${h} 小時 ${m} 分鐘是幾分鐘？`, ...mc(h * 60 + m, [h * 100 + m, h + m, h * 60 + m + 10]), exp: `${h} 小時 = ${h * 60} 分鐘，再加 ${m} 分鐘，共 ${h * 60 + m} 分鐘。` };
+      },
+      () => {
+        const d = R(1, 3);
+        return { q: `${d} 天是幾小時？`, ...mc(d * 24, [d * 12, d * 60, d * 24 + 12]), exp: `1 天 = 24 小時，${d} 天 = ${d * 24} 小時。` };
+      },
+    ] },
+    { domain: '數與量', unit: '錢幣', gens: [
+      () => {
+        const a = R(1, 5), b = R(1, 3), c = R(1, 9), d = R(0, 4), v = a * 100 + b * 50 + c * 10 + d * 5;
+        return { q: `${a} 張 100 元、${b} 個 50 元、${c} 個 10 元${d ? `和 ${d} 個 5 元` : ''}，合起來是多少元？`, ...mc(v, [a + b + c + d, a * 100 + b * 5 + c * 10 + d * 5, v + 50]), exp: `${a * 100} + ${b * 50} + ${c * 10}${d ? ` + ${d * 5}` : ''} = ${v}（元）。` };
+      },
+      () => {
+        const st = pick(stalls), price = R(12, 95), pay = price > 50 ? 100 : pick([50, 100]);
+        return { q: `買一份${st}要 ${price} 元，付了 ${pay} 元，應該找回多少元？`, ...mc(pay - price, [pay + price, pay - price + 10, price]), exp: `${pay} − ${price} = ${pay - price}（元）。` };
+      },
+      () => {
+        const p1 = R(15, 60), p2 = R(10, 45), [s1, s2] = shuffle(stalls).slice(0, 2);
+        return { q: `園遊會上買了一份${s1} ${p1} 元和一份${s2} ${p2} 元，共要付多少元？`, ...mc(p1 + p2, [Math.abs(p1 - p2), p1 + p2 + 10, p1 + p2 - 1]), exp: `${p1} + ${p2} = ${p1 + p2}（元）。` };
+      },
+    ] },
+    { domain: '空間與形狀', unit: '平面圖形', gens: [
+      () => {
+        const k = pick(['三角形', '正方形', '長方形', '圓形']);
+        return { q: `圖中的形狀叫做什麼？`, fig: g2shape(k), ...mc(k, ['三角形', '正方形', '長方形', '圓形'].filter((x) => x !== k)), exp: `這是${k}。${{ 三角形: '有 3 個邊、3 個角。', 正方形: '4 個邊一樣長、4 個角都是直角。', 長方形: '4 個角都是直角，對邊一樣長。', 圓形: '沒有邊，也沒有角。' }[k]}` };
+      },
+      () => {
+        const [k, n] = pick([['三角形', 3], ['正方形', 4], ['長方形', 4], ['四邊形', 4], ['五邊形', 5], ['六邊形', 6]]), what = pick(['邊', '角']);
+        return { q: `一個${k}有幾個${what}？`, ...mc(n, [n + 1, n - 1, n + 2]), exp: `${k}有 ${n} 個邊、${n} 個角。` };
+      },
+      () => {
+        const k = pick(['正方形', '長方形']), a = R(3, 9), b = a + R(1, 5), per = k === '正方形' ? a * 4 : (a + b) * 2;
+        const q = k === '正方形' ? `一個正方形每邊長 ${a} 公分，4 個邊合起來共長幾公分？` : `一個長方形長 ${b} 公分、寬 ${a} 公分，4 個邊合起來共長幾公分？`;
+        return { q, ...mc(per, k === '正方形' ? [a * 2, a + 4, a * 4 + a] : [a + b, a * b, (a + b) * 2 + 2]), exp: k === '正方形' ? `正方形 4 個邊一樣長：${a} + ${a} + ${a} + ${a} = ${per}（公分）。` : `長方形對邊一樣長：${b} + ${a} + ${b} + ${a} = ${per}（公分）。` };
+      },
+      () => {
+        const pool = [['正方形', '4 個邊一樣長，4 個角都是直角'], ['三角形', '有 3 個邊和 3 個角'], ['圓形', '沒有邊也沒有角，圓圓的'], ['長方形', '4 個角都是直角，長邊和短邊不一樣長']];
+        const [k, desc] = pick(pool);
+        return { q: `「${desc}」，說的是哪一種圖形？`, ...mc(k, pool.map((x) => x[0]).filter((x) => x !== k)), exp: `${desc}的圖形是${k}。` };
+      },
+    ] },
+    { domain: '關係', unit: '加減關係與比大小', gens: [
+      () => {
+        const a = R(12, 68), b = R(15, 79), s = a + b;
+        return { q: `□ + ${a} = ${s}，□ 裡是多少？`, ...mc(b, [s + a, b + 10, b - 1]), exp: `加減互逆：□ = ${s} − ${a} = ${b}。` };
+      },
+      () => {
+        const a = R(30, 95), b = R(11, a - 5);
+        return { q: `${a} − □ = ${a - b}，□ 裡是多少？`, ...mc(b, [a + (a - b), b + 10, b + 1]), exp: `□ = ${a} − ${a - b} = ${b}。` };
+      },
+      () => {
+        const t = R(2, 8) * 10, x = R(11, t - 3), y = t - x, z = R(13, 49);
+        const xs = shuffle([x, z, y]);
+        return { q: `${xs.join(' + ')} = ？（想一想：先把哪兩個數加起來比較好算？）`, ...mc(t + z, [t + z + 10, t + z - 10, t + z + 1]), exp: `加法可以換順序，先算 ${x} + ${y} = ${t}，再加 ${z}，得 ${t + z}。` };
+      },
+      () => {
+        const ps = shuffle(names).slice(0, 3), attr = pick([['高', '最高'], ['重', '最重'], ['跑得快', '跑得最快']]);
+        return { q: `${ps[0]}比${ps[1]}${attr[0]}，${ps[1]}比${ps[2]}${attr[0]}，誰${attr[1]}？`, ...mc(ps[0], [ps[1], ps[2], '無法知道']), exp: `${ps[0]} > ${ps[1]} > ${ps[2]}，所以${ps[0]}${attr[1]}。` };
+      },
+    ] },
+    { domain: '資料與不確定性', unit: '分類與統計', gens: [
+      () => {
+        const labels = shuffle(['套圈圈', '撈魚', '射氣球', '打地鼠', '夾娃娃']).slice(0, 4);
+        const vals = shuffle([R(3, 6), R(7, 9), R(10, 13), R(14, 18)]);
+        const mx = labels[vals.indexOf(Math.max(...vals))];
+        return { q: `二年級同學最喜歡的園遊會遊戲統計如圖。最多人喜歡哪一種？`, fig: fig.bars('最喜歡的園遊會遊戲', labels, vals), ...mc(mx, labels.filter((x) => x !== mx)), exp: `長條最高的是「${mx}」。` };
+      },
+      () => {
+        const labels = shuffle(['蘋果', '香蕉', '葡萄', '西瓜', '芭樂']).slice(0, 4);
+        const vals = labels.map(() => R(2, 15));
+        const i = R(0, 3);
+        return { q: `二年級同學最喜歡的水果統計如圖。喜歡${labels[i]}的有幾人？`, fig: fig.bars('最喜歡的水果', labels, vals), ...mc(vals[i], [vals[i] + 1, vals[i] - 1 || vals[i] + 2, vals[i] + 5]), exp: `看「${labels[i]}」的長條，對到 ${vals[i]} 人。` };
+      },
+      () => {
+        const labels = shuffle(['紅色', '藍色', '黃色', '綠色']);
+        let vals; do { vals = labels.map(() => R(2, 14)); } while (new Set(vals).size < 4);
+        const [i, j] = shuffle([0, 1, 2, 3]).slice(0, 2), d = Math.abs(vals[i] - vals[j]);
+        return { q: `二年級同學最喜歡的顏色統計如圖。喜歡${labels[i]}和喜歡${labels[j]}的人數相差幾人？`, fig: fig.bars('最喜歡的顏色', labels, vals), ...mc(d, [vals[i] + vals[j], d + 1, d + 2]), exp: `${Math.max(vals[i], vals[j])} − ${Math.min(vals[i], vals[j])} = ${d}（人）。` };
+      },
+    ] },
+  ];
 
   /* ================= 三年級 ================= */
   U[3] = [
@@ -1111,7 +1348,7 @@
   /* ---------- 產生每年級 275 題 ---------- */
   const PER_GRADE = 275;
   const BANK = [];
-  [3, 4, 5, 6].forEach((g) => {
+  [2, 3, 4, 5, 6].forEach((g) => {
     rng = mulberry32(1000 + g * 37);
     const units = U[g];
     const seen = new Set();
