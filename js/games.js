@@ -347,7 +347,8 @@
       hand.classList.add('thrown');
       window.SND.play('throw');
       const side = Math.random() < 0.5 ? -1 : 1;
-      const above = { x: bi.x + (ok ? 0 : side * bi.w * 0.5), y: bi.top - bi.h * 0.05 };
+      // 答錯時也要飛到「點的那一支」瓶口（只偏一點點），學生才看得出圈圈是丟向自己選的瓶子
+      const above = { x: bi.x + (ok ? 0 : side * bi.w * 0.12), y: bi.top - bi.h * 0.05 };
       await arc(ring, from, above, 640, 150, 1, fit, (t) => `rotate(${Math.sin(t * Math.PI * 2.5) * 12}deg)`);
       if (ok) {
         // 換成前後兩半的圈，前半圈蓋住瓶身，沿著瓶子往下掉
@@ -361,14 +362,14 @@
         el.classList.add('ringed');
         burst(r.fx, bi.x, bi.top, 'confetti');
       } else {
-        // 打到瓶口彈開，掉到桌上再彈一下
+        // 打到瓶口彈開，掉在同一支瓶子的腳邊（不要彈到旁邊的瓶子，免得看起來像套到別支）
         window.SND.play('click');
         el.classList.add('clink');
-        const land = { x: above.x + side * bi.w * 1.2, y: bi.bottom - bi.h * 0.02 };
+        const land = { x: bi.x + side * bi.w * 0.45, y: bi.bottom - bi.h * 0.02 };
         await arc(ring, above, land, 380, 40, fit, fit * 1.05, (t) => `rotate(${side * 50 * Math.sin(t * Math.PI)}deg)`);
-        const land2 = { x: land.x + side * bi.w * 0.4, y: land.y + 2 };
+        const land2 = { x: land.x + side * bi.w * 0.12, y: land.y + 2 };
         await arc(ring, land, land2, 260, 18, fit * 1.05, fit * 1.05, (t) => `rotate(${side * 14 * Math.sin(t * Math.PI)}deg) scaleY(${1 - 0.15 * Math.sin(t * Math.PI)})`);
-        await done(ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 250, fill: 'forwards' }), 550);
+        await done(ring.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 600, fill: 'forwards' }), 900);
       }
       ring.remove();
       r.ringN++;
